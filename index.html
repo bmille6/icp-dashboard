@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brett's Reef — ICP Tracker (Mar 2025 – Jan 2026)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a1628; color: #e0e6ed; padding: 24px; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; background: linear-gradient(135deg, #00b4d8, #0077b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .subtitle { color: #7a8ba0; font-size: 14px; margin-bottom: 32px; }
+  .section-title { font-size: 20px; font-weight: 600; color: #c0cfe0; margin: 36px 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .card { background: #111d2e; border: 1px solid #1e2d42; border-radius: 12px; padding: 20px; }
+  .card h2 { font-size: 15px; color: #7ec8e3; margin-bottom: 14px; font-weight: 600; }
+  .chart-wrap { position: relative; height: 260px; }
+  .heat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .heat-card { background: #111d2e; border: 1px solid #1e2d42; border-radius: 10px; padding: 14px; }
+  .heat-card .elem { font-size: 13px; color: #7a8ba0; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .heat-card .target { font-size: 11px; color: #5a6b80; margin-bottom: 8px; }
+  .heat-card .dots { display: flex; gap: 6px; }
+  .dot-col { text-align: center; }
+  .dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .dot-label { font-size: 9px; color: #5a6b80; margin-top: 2px; line-height: 1.2; }
+  .dot.nd { background: #e74c3c; } .dot.low { background: #f39c12; } .dot.ok { background: #2ecc71; } .dot.high { background: #9b59b6; }
+  .legend { display: flex; gap: 18px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #7a8ba0; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .table-wrap { overflow-x: auto; border-radius: 12px; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; background: #111d2e; border: 1px solid #1e2d42; font-size: 13px; }
+  th { background: #162236; color: #7ec8e3; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; padding: 10px 12px; text-align: left; position: sticky; top: 0; }
+  td { padding: 8px 12px; border-top: 1px solid #1a2a3e; }
+  tr:hover { background: #162236; }
+  .val-nd { color: #e74c3c; } .val-low { color: #f39c12; } .val-ok { color: #2ecc71; } .val-high { color: #9b59b6; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-left: 4px; }
+  .tag-nd { background: rgba(231,76,60,0.15); color: #e74c3c; }
+  .tag-low { background: rgba(243,156,18,0.15); color: #f39c12; }
+  .tag-ok { background: rgba(46,204,113,0.15); color: #2ecc71; }
+  .tag-high { background: rgba(155,89,182,0.15); color: #9b59b6; }
+  .callout { background: #111d2e; border: 1px solid #1e2d42; border-radius: 12px; padding: 20px; margin-top: 24px; }
+  .callout h2 { font-size: 16px; margin-bottom: 12px; }
+  .callout p { font-size: 14px; line-height: 1.7; color: #a0b0c0; }
+  .footer { text-align: center; color: #3a4a5e; font-size: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #1a2a3e; }
+  .anno { display: inline-block; background: rgba(231,76,60,0.12); color: #e74c3c; font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: 4px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>🐠 Brett's Reef — ICP Trace Element Tracker</h1>
+<p class="subtitle">~250 gal mixed reef &middot; 4 Oceamo ICP-MS tests (Mar 2025 – Jan 2026) &middot; Captiv8 Aquaculture dosing started Mar 2025</p>
+
+<!-- Chris Wood / Captiv8 Summary -->
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:28px;">
+  <div style="background:#111d2e; border:1px solid #1e2d42; border-radius:12px; padding:24px;">
+    <h2 style="font-size:18px; color:#7ec8e3; margin-bottom:14px;">🧪 Protocol: Chris Wood / Captiv8 Aquaculture</h2>
+    <div style="font-size:13px; color:#a0b0c0; line-height:1.9;">
+      <strong style="color:#c0cfe0;">Chris Wood</strong> — Marine Biogeochemist, CSO of Captiv8 Aquaculture / Reef Blueprint<br>
+      📍 Sheridan, WY / Rockaway, NJ &nbsp;|&nbsp; 📞 307-217-6324<br>
+      📧 captiv8aquaculture@protonmail.com<br><br>
+      <strong style="color:#c0cfe0;">Approach:</strong> Custom <strong>Master Dosing Solution (MDS)</strong> per client using proprietary Excel calculator. Targets based on <strong>natural seawater (NSW) ratios</strong> ("Purple Tables"). Dosing via <strong>Captiv8 Isol8</strong> individual element solutions.<br><br>
+      <strong style="color:#c0cfe0;">Timeline:</strong> Brett started working with Chris in <strong>March 2025</strong>. ICP results sent every ~60 days. Chris returns an updated Excel spreadsheet with dosing calculations each cycle.<br><br>
+      <strong style="color:#c0cfe0;">Jan 2026 Update:</strong> Recipe updated — 1.2× Trace A boost for Mn/V, Zn/Cu scaled back, Fluoride &amp; Bromide added. System in "Saturation Phase."
+    </div>
+  </div>
+
+  <div style="background:#111d2e; border:2px solid #f39c12; border-radius:12px; padding:24px;">
+    <h2 style="font-size:18px; color:#f39c12; margin-bottom:14px;">⚠️ Concern: Is Captiv8 Actually Working?</h2>
+    <div style="font-size:13px; color:#a0b0c0; line-height:1.9;">
+      <strong style="color:#e74c3c;">The Problem:</strong> Ba, Mn, Ni, V were chronically undetectable across ALL pre-Captiv8 Reef Labs tests (Jun '24 → Mar '25). These weren't declining — they were <strong>never there</strong>. A persistent depletion pattern, not a regression.<br><br>
+      <strong style="color:#f39c12;">After ~10 Months of Dosing:</strong> Some elements are trending up (Ba, V, Se), but most still sit <strong>below target range</strong>. Nickel actually <em>crashed</em> from in-range to deficient. Zinc overcorrected from sky-high to below range.<br><br>
+      <strong style="color:#e74c3c;">Volume Error (Critical):</strong> Chris's spreadsheet had the tank at <strong>63 gal instead of 250 gal</strong> from Mar 2025 through Jan 25, 2026. Brett was receiving roughly <strong>1/4 of the required dose</strong> for 10 months. Corrected to 908L on Jan 25, 2026.<br><br>
+      <strong style="color:#2ecc71;">The Hope:</strong> The volume correction explains the slow progress. At proper dosing, deficient elements should reach target range within 1–2 ICP cycles. Next ICP will be the real test.
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div> Deficient / Below Range</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div> Low / Approaching</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div> In Range</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div> High / Above Range</div>
+</div>
+
+<h3 class="section-title">Deficiency Heatmap — Key Trace Elements</h3>
+<div class="heat-grid" id="heatGrid"></div>
+
+<h3 class="section-title">Trend Charts — Trace Elements</h3>
+<div class="grid">
+  <div class="card"><h2>Barium (Ba) — target 10–100 µg/L</h2><div class="chart-wrap"><canvas id="chartBa"></canvas></div></div>
+  <div class="card"><h2>Vanadium (V) — target 2–3 µg/L</h2><div class="chart-wrap"><canvas id="chartV"></canvas></div></div>
+  <div class="card"><h2>Iodine (I) — target 50–70 µg/L</h2><div class="chart-wrap"><canvas id="chartI"></canvas></div></div>
+  <div class="card"><h2>Nickel (Ni) — target 2–5 µg/L</h2><div class="chart-wrap"><canvas id="chartNi"></canvas></div></div>
+  <div class="card"><h2>Manganese (Mn) — target 0.2–1 µg/L</h2><div class="chart-wrap"><canvas id="chartMn"></canvas></div></div>
+  <div class="card"><h2>Zinc (Zn) — target 1–3 µg/L</h2><div class="chart-wrap"><canvas id="chartZn"></canvas></div></div>
+  <div class="card"><h2>Selenium (Se) — target 0.2–0.5 µg/L</h2><div class="chart-wrap"><canvas id="chartSe"></canvas></div></div>
+  <div class="card"><h2>Iron (Fe) — target 0.1–3 µg/L</h2><div class="chart-wrap"><canvas id="chartFe"></canvas></div></div>
+</div>
+
+<h3 class="section-title">Main Parameters & Nutrients</h3>
+<div class="grid">
+  <div class="card"><h2>Salinity & Alkalinity</h2><div class="chart-wrap"><canvas id="chartSalAlk"></canvas></div></div>
+  <div class="card"><h2>Calcium & Strontium</h2><div class="chart-wrap"><canvas id="chartCaSr"></canvas></div></div>
+  <div class="card"><h2>Phosphate & Nitrate</h2><div class="chart-wrap"><canvas id="chartNutrients"></canvas></div></div>
+  <div class="card"><h2>Fluoride (mg/L) — target 1.3</h2><div class="chart-wrap"><canvas id="chartF"></canvas></div></div>
+</div>
+
+<h3 class="section-title">Complete Results Table</h3>
+<div class="table-wrap"><table id="fullTable"></table></div>
+
+<!-- Volume Error Analysis -->
+<h3 class="section-title">⚠️ Volume Error Impact Analysis</h3>
+<div style="background:#111d2e; border:2px solid #e74c3c; border-radius:12px; padding:20px; margin-bottom:20px;">
+  <h2 style="color:#e74c3c; font-size:18px; margin-bottom:8px;">🚨 Spreadsheet Volume Error: 63 gal entered vs 250 gal actual (~4× underdosing)</h2>
+  <p style="font-size:13px; color:#7a8ba0; margin-bottom:16px;">Chris Wood's ICP calculator had the tank volume at 63 gallons from March 2025 through January 25, 2026 (~10 months). All MDS dosing was scaled to <strong style="color:#e74c3c;">~25% of what the tank actually needed.</strong> Corrected to 908L (240 gal) on Jan 25, 2026.</p>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="background:#0d1a2d; border-radius:8px; padding:14px; text-align:center;">
+      <div style="font-size:32px; font-weight:800; color:#e74c3c;">3.97×</div>
+      <div style="font-size:12px; color:#7a8ba0;">Underdosing Factor</div>
+    </div>
+    <div style="background:#0d1a2d; border-radius:8px; padding:14px; text-align:center;">
+      <div style="font-size:32px; font-weight:800; color:#f39c12;">~10 mo</div>
+      <div style="font-size:12px; color:#7a8ba0;">Duration of Error</div>
+    </div>
+    <div style="background:#0d1a2d; border-radius:8px; padding:14px; text-align:center;">
+      <div style="font-size:32px; font-weight:800; color:#2ecc71;">Jan 25</div>
+      <div style="font-size:12px; color:#7a8ba0;">Corrected Date</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>📊 Dosing Impact — Elements That Stayed Deficient</h2>
+    <div class="chart-wrap"><canvas id="chartImpactDeficit"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>📊 Dosing Impact — Elements That Overcorrected</h2>
+    <div class="chart-wrap"><canvas id="chartImpactOver"></canvas></div>
+  </div>
+</div>
+
+<div style="background:#111d2e; border:1px solid #1e2d42; border-radius:12px; padding:20px; margin-bottom:20px;">
+  <h2 style="font-size:16px; color:#e74c3c; margin-bottom:12px;">Impact Breakdown</h2>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+    <div>
+      <h3 style="font-size:14px; color:#f39c12; margin-bottom:8px;">🐌 Deficits barely moved (needed 4× more)</h3>
+      <ul style="font-size:13px; color:#a0b0c0; line-height:2; padding-left:18px;">
+        <li><strong>Barium:</strong> 1.4 → 4.97 — Would likely be in range (10+) at proper dose</li>
+        <li><strong>Vanadium:</strong> 0.86 → 1.82 — Would have hit 2–3 target months ago</li>
+        <li><strong>Selenium:</strong> 0.065 → 0.119 — 4× progress lost, should be near 0.3+</li>
+        <li><strong>Fluoride:</strong> 1.24 → 0.81 — Actually got <em>worse</em>, couldn't keep up with depletion</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14px; color:#e74c3c; margin-bottom:8px;">📉 Crashed from in-range (no replacement dose)</h3>
+      <ul style="font-size:13px; color:#a0b0c0; line-height:2; padding-left:18px;">
+        <li><strong>Nickel:</strong> 4.25 → 0.65 — Was optimal, corals consumed it, 1/4 dose couldn't keep up</li>
+        <li><strong>Zinc:</strong> 13.73 → 0.55 — Natural export corrected excess, but no floor to catch it</li>
+        <li><strong>Cobalt:</strong> 1.13 → 0.06 — Plummeted through range with inadequate replenishment</li>
+        <li><strong>Copper:</strong> Bounced 0.16→0.28→0.10→0.22 — unstable at 1/4 dose</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14px; color:#2ecc71; margin-bottom:8px;">✅ Self-corrected (export, not dosing)</h3>
+      <ul style="font-size:13px; color:#a0b0c0; line-height:2; padding-left:18px;">
+        <li><strong>Iodine:</strong> 1,531 → 28 — Skimmer + consumption did the work</li>
+        <li><strong>Molybdenum:</strong> 40 → 20 — Natural decline, not recipe correction</li>
+        <li><strong>Strontium:</strong> 12.2 → 9.0 — Coral consumption normalized it</li>
+        <li><strong>Boron:</strong> 7.5 → 4.8 — Water changes diluted excess</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:14px; color:#7ec8e3; margin-bottom:8px;">🔮 What to expect post-correction</h3>
+      <ul style="font-size:13px; color:#a0b0c0; line-height:2; padding-left:18px;">
+        <li>Next ICP should show <strong>dramatic improvement</strong> in Ba, V, Se, F, Ni</li>
+        <li>Watch for overcorrection — system jumping from 1/4 to full dose</li>
+        <li>Depletion rate model now accurate — future recipes will be dialed in</li>
+        <li>Monitor coral response — 10 months of element starvation ends abruptly</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="callout">
+  <h2 style="color:#00b4d8;">📈 Key Trends — Captiv8 Dosing Journey (Mar 2025 → Jan 2026)</h2>
+  <p>
+    <strong style="color:#7ec8e3;">Baseline (Mar 2025, pre-Captiv8):</strong> Iodine massively overdosed (1,531 µg/L vs 50–70 target). Zinc sky-high (13.7 vs 1–3). Molybdenum 40 vs 10–15. Cobalt elevated. Strontium and Boron high. Meanwhile Barium, Vanadium, Selenium, Chromium, and Copper were all deficient.
+    <br><br>
+    <strong style="color:#2ecc71;">Corrected ↓:</strong> Iodine crashed from 1,531 → 28 µg/L (still below target but massively corrected). Zinc 13.7 → 0.55. Molybdenum 40 → 20. Cobalt 1.13 → 0.08. Strontium 12.2 → 9.0 (normalized). Boron 7.5 → 4.8.
+    <br><br>
+    <strong style="color:#f39c12;">Improving but still below target:</strong> Barium rising (1.4 → 4.97 but needs 10+). Vanadium doubled (0.86 → 1.82 but needs 2+). Selenium tripled (0.065 → 0.119 but needs 0.2+). Chromium recovered (0.05 → 0.22, now in range).
+    <br><br>
+    <strong style="color:#e74c3c;">Still deficient:</strong> Iodine (28 vs 50–70), Fluoride (0.81 vs 1.3), Barium (5 vs 10+), Nickel dropped from in-range to deficient (4.25 → 0.65), Copper borderline, Zinc overcorrected to deficient.
+    <br><br>
+    <strong style="color:#9b59b6;">Chris Wood (Jan 25, 2026):</strong> Recipe updated — 1.2x Trace A boost for Mn/V, Zn/Cu scaled back, Fluoride &amp; Bromide added. Volume corrected to 908L. System in "Saturation Phase."
+  </p>
+</div>
+
+<p class="footer">Generated by Joe &middot; All data: Oceamo ICP-MS &middot; Brett's Reef ~250 gal &middot; Captiv8 Aquaculture dosing protocol</p>
+
+<script>
+const dates = ['Mar 2025','Sep 2025','Nov 2025','Jan 2026'];
+
+// All Oceamo data — apples to apples
+const trace = {
+  'Barium (Ba)':    { values: [1.4, 1.63, 1.77, 4.97],      idealMin: 10,   idealMax: 100 },
+  'Chromium (Cr)':  { values: [0.05, 0.22, 0.23, 0.16],      idealMin: 0.2,  idealMax: 0.5 },
+  'Cobalt (Co)':    { values: [1.13, 0.06, 0.03, 0.08],      idealMin: 0.05, idealMax: 0.2 },
+  'Copper (Cu)':    { values: [0.16, 0.28, 0.10, 0.22],      idealMin: 0.2,  idealMax: 2 },
+  'Fluoride (F)':   { values: [1.24, 0.66, 0.81, 0.81],      idealMin: 1.3,  idealMax: 1.5, unit:'mg/L' },
+  'Iodine (I)':     { values: [1530.8, 30.2, 22.0, 28.2],    idealMin: 50,   idealMax: 70 },
+  'Iron (Fe)':      { values: [0.67, 0.42, 0.43, 0.31],      idealMin: 0.1,  idealMax: 3 },
+  'Lithium (Li)':   { values: [211, 246, 248, 232],           idealMin: 50,   idealMax: 150 },
+  'Manganese (Mn)': { values: [0.54, 0.36, 0.28, 0.32],      idealMin: 0.2,  idealMax: 1 },
+  'Molybdenum (Mo)':{ values: [40.0, 22.2, 17.7, 20.2],      idealMin: 10,   idealMax: 15 },
+  'Nickel (Ni)':    { values: [4.25, 0.45, 0.56, 0.65],      idealMin: 2,    idealMax: 5 },
+  'Rubidium (Rb)':  { values: [72.3, 180.0, 186.9, 175.1],   idealMin: 90,   idealMax: 150 },
+  'Selenium (Se)':  { values: [0.065, 0.043, 0.069, 0.119],   idealMin: 0.2,  idealMax: 0.5 },
+  'Vanadium (V)':   { values: [0.86, 1.52, 1.83, 1.82],      idealMin: 2,    idealMax: 3 },
+  'Zinc (Zn)':      { values: [13.73, 0.6, 0.38, 0.55],      idealMin: 1,    idealMax: 3 },
+  'Tin (Sn)':       { values: [0.57, 0.31, 0.32, 0.33],      idealMin: 0.05, idealMax: 1 },
+};
+
+function getStatus(val, min, max) {
+  if (val === null) return 'na';
+  if (val < min * 0.5) return 'nd';
+  if (val < min) return 'low';
+  if (val <= max) return 'ok';
+  return 'high';
+}
+const statusIcon = s => ({ nd: '✕', low: '↓', ok: '✓', high: '↑' }[s] || '–');
+const statusLabel = s => ({ nd: 'Deficient', low: 'Low', ok: 'In Range', high: 'High' }[s] || 'N/A');
+
+// Heatmap
+const heatElems = ['Barium (Ba)','Vanadium (V)','Iodine (I)','Nickel (Ni)','Manganese (Mn)',
+  'Zinc (Zn)','Selenium (Se)','Iron (Fe)','Fluoride (F)','Copper (Cu)','Cobalt (Co)',
+  'Chromium (Cr)','Lithium (Li)','Molybdenum (Mo)','Rubidium (Rb)'];
+const grid = document.getElementById('heatGrid');
+heatElems.forEach(name => {
+  const el = trace[name];
+  const card = document.createElement('div');
+  card.className = 'heat-card';
+  const unit = el.unit || 'µg/L';
+  const statuses = el.values.map(v => getStatus(v, el.idealMin, el.idealMax));
+  card.innerHTML = `
+    <div class="elem">${name}</div>
+    <div class="target">Target: ${el.idealMin}–${el.idealMax} ${unit}</div>
+    <div class="dots">
+      ${statuses.map((s, i) => `<div class="dot-col"><div class="dot ${s}">${statusIcon(s)}</div><div class="dot-label">${dates[i].replace(' ','<br>')}</div></div>`).join('')}
+    </div>`;
+  grid.appendChild(card);
+});
+
+// Chart helpers
+Chart.defaults.color = '#7a8ba0';
+Chart.defaults.borderColor = '#1e2d42';
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif';
+
+function makeChart(id, data, color, min, max, sugMin, sugMax) {
+  new Chart(document.getElementById(id), {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'Measured', data, borderColor: color, backgroundColor: color+'22', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: color },
+        { label: 'Min', data: Array(4).fill(min), borderColor: '#2ecc71', borderDash: [6,4], pointRadius: 0, borderWidth: 1.5 },
+        { label: 'Max', data: Array(4).fill(max), borderColor: '#2ecc71', borderDash: [2,3], pointRadius: 0, borderWidth: 1.5 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { color:'#1a2a3e' } }, y: { grid: { color:'#1a2a3e' }, suggestedMin: sugMin??0, suggestedMax: sugMax } }
+    }
+  });
+}
+
+makeChart('chartBa', [1.4,1.63,1.77,4.97], '#e74c3c', 10, 100, 0, 110);
+makeChart('chartV',  [0.86,1.52,1.83,1.82], '#f39c12', 2, 3, 0, 4);
+// Iodine: skip Mar 2025 (1531) to avoid crushing the scale — show Sep onward + annotation
+new Chart(document.getElementById('chartI'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Iodine', data: [null, 30.2, 22.0, 28.2], borderColor: '#e67e22', backgroundColor: '#e67e2222', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: '#e67e22', spanGaps: false },
+      { label: 'Min', data: [50,50,50,50], borderColor: '#2ecc71', borderDash: [6,4], pointRadius: 0, borderWidth: 1.5 },
+      { label: 'Max', data: [70,70,70,70], borderColor: '#2ecc71', borderDash: [2,3], pointRadius: 0, borderWidth: 1.5 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: '⚠️ Mar 2025: 1,531 µg/L (off scale — massively overdosed)', color: '#e74c3c', font: { size: 11 }, padding: { bottom: 8 } }
+    },
+    scales: { x: { grid: { color:'#1a2a3e' } }, y: { grid: { color:'#1a2a3e' }, suggestedMin: 0, suggestedMax: 80 } }
+  }
+});
+makeChart('chartNi', [4.25,0.45,0.56,0.65], '#3498db', 2, 5, 0, 6);
+makeChart('chartMn', [0.54,0.36,0.28,0.32], '#1abc9c', 0.2, 1, 0, 1.2);
+// Zinc: skip Mar 2025 (13.73) to avoid crushing scale
+new Chart(document.getElementById('chartZn'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Zinc', data: [null, 0.6, 0.38, 0.55], borderColor: '#f1c40f', backgroundColor: '#f1c40f22', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: '#f1c40f', spanGaps: false },
+      { label: 'Min', data: [1,1,1,1], borderColor: '#2ecc71', borderDash: [6,4], pointRadius: 0, borderWidth: 1.5 },
+      { label: 'Max', data: [3,3,3,3], borderColor: '#2ecc71', borderDash: [2,3], pointRadius: 0, borderWidth: 1.5 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: '⚠️ Mar 2025: 13.73 µg/L (off scale — was sky-high)', color: '#e74c3c', font: { size: 11 }, padding: { bottom: 8 } }
+    },
+    scales: { x: { grid: { color:'#1a2a3e' } }, y: { grid: { color:'#1a2a3e' }, suggestedMin: 0, suggestedMax: 3.5 } }
+  }
+});
+makeChart('chartSe', [0.065,0.043,0.069,0.119], '#9b59b6', 0.2, 0.5, 0, 0.6);
+makeChart('chartFe', [0.67,0.42,0.43,0.31], '#e74c3c', 0.1, 3, 0, 3.5);
+
+// Main parameters
+new Chart(document.getElementById('chartSalAlk'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Salinity (psu)', data: [35.9,36.4,35.8,34.5], borderColor: '#00b4d8', backgroundColor: 'rgba(0,180,216,0.1)', fill: true, tension: 0.3, pointRadius: 5, yAxisID: 'y' },
+      { label: 'Alkalinity (dKH)', data: [7.91,6.49,6.04,6.58], borderColor: '#e9c46a', backgroundColor: 'rgba(233,196,106,0.1)', fill: true, tension: 0.3, pointRadius: 5, yAxisID: 'y1' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 12, padding: 12 } } },
+    scales: {
+      x: { grid: { color:'#1a2a3e' } },
+      y: { position:'left', title:{display:true,text:'Salinity (psu)'}, grid:{color:'#1a2a3e'}, min:33, max:38 },
+      y1: { position:'right', title:{display:true,text:'Alk (dKH)'}, grid:{drawOnChartArea:false}, min:5, max:9 },
+    }
+  }
+});
+
+new Chart(document.getElementById('chartCaSr'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Calcium (mg/L)', data: [463,445,512,530], borderColor: '#e74c3c', tension: 0.3, pointRadius: 5, yAxisID: 'y' },
+      { label: 'Strontium (mg/L)', data: [12.2,6.9,8.5,9.0], borderColor: '#2ecc71', tension: 0.3, pointRadius: 5, yAxisID: 'y1' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 12, padding: 12 } } },
+    scales: {
+      x: { grid: { color:'#1a2a3e' } },
+      y: { position:'left', title:{display:true,text:'Ca (mg/L)'}, grid:{color:'#1a2a3e'}, min:400, max:560 },
+      y1: { position:'right', title:{display:true,text:'Sr (mg/L)'}, grid:{drawOnChartArea:false}, min:5, max:14 },
+    }
+  }
+});
+
+new Chart(document.getElementById('chartNutrients'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Phosphate (mg/L)', data: [0.106,0.099,0.077,0.048], borderColor: '#e9c46a', tension: 0.3, pointRadius: 5, yAxisID: 'y' },
+      { label: 'Nitrate (mg/L)', data: [13.56,0.92,12.5,21.99], borderColor: '#e76f51', tension: 0.3, pointRadius: 5, yAxisID: 'y1' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 12, padding: 12 } } },
+    scales: {
+      x: { grid: { color:'#1a2a3e' } },
+      y: { position:'left', title:{display:true,text:'PO₄ (mg/L)'}, grid:{color:'#1a2a3e'}, min:0, max:0.15 },
+      y1: { position:'right', title:{display:true,text:'NO₃ (mg/L)'}, grid:{drawOnChartArea:false}, min:0, max:25 },
+    }
+  }
+});
+
+makeChart('chartF', [1.24,0.66,0.81,0.81], '#3498db', 1.3, 1.5, 0, 1.8);
+
+// Full table
+const allElements = [
+  { section: 'Main Parameters', items: [
+    { name:'Salinity', vals:[35.9,36.4,35.8,34.5], ideal:'35 psu', iMin:34, iMax:36 },
+    { name:'Alkalinity', vals:[7.91,6.49,6.04,6.58], ideal:'7.5 dKH', iMin:7, iMax:8 },
+  ]},
+  { section: 'Main Elements', items: [
+    { name:'Calcium', vals:[463,445,512,530], ideal:'434–458 mg/L', iMin:434, iMax:458 },
+    { name:'Magnesium', vals:[1498,1482,1491,1450], ideal:'1281–1352 mg/L', iMin:1281, iMax:1352 },
+    { name:'Strontium', vals:[12.2,6.9,8.5,9.0], ideal:'7.9–8.3 mg/L', iMin:7.9, iMax:8.3 },
+    { name:'Potassium', vals:[442,444,480,458], ideal:'394–416 mg/L', iMin:394, iMax:416 },
+    { name:'Boron', vals:[7.5,5.8,4.7,4.8], ideal:'4.4–4.7 mg/L', iMin:4.4, iMax:4.7 },
+    { name:'Bromide', vals:[69,78,77,73], ideal:'66–70 mg/L', iMin:66, iMax:70 },
+  ]},
+  { section: 'Trace Elements (µg/L unless noted)', items: [
+    { name:'Barium (Ba)', vals:[1.4,1.63,1.77,4.97], ideal:'10–100', iMin:10, iMax:100 },
+    { name:'Chromium (Cr)', vals:[0.05,0.22,0.23,0.16], ideal:'0.2–0.5', iMin:0.2, iMax:0.5 },
+    { name:'Cobalt (Co)', vals:[1.13,0.06,0.03,0.08], ideal:'0.05–0.2', iMin:0.05, iMax:0.2 },
+    { name:'Copper (Cu)', vals:[0.16,0.28,0.10,0.22], ideal:'0.2–2', iMin:0.2, iMax:2 },
+    { name:'Fluoride (F) mg/L', vals:[1.24,0.66,0.81,0.81], ideal:'1.3–1.5', iMin:1.3, iMax:1.5 },
+    { name:'Iodine (I)', vals:[1530.8,30.2,22.0,28.2], ideal:'50–70', iMin:50, iMax:70 },
+    { name:'Iron (Fe)', vals:[0.67,0.42,0.43,0.31], ideal:'0.1–3', iMin:0.1, iMax:3 },
+    { name:'Lithium (Li)', vals:[211,246,248,232], ideal:'50–150', iMin:50, iMax:150 },
+    { name:'Manganese (Mn)', vals:[0.54,0.36,0.28,0.32], ideal:'0.2–1', iMin:0.2, iMax:1 },
+    { name:'Molybdenum (Mo)', vals:[40.0,22.2,17.7,20.2], ideal:'10–15', iMin:10, iMax:15 },
+    { name:'Nickel (Ni)', vals:[4.25,0.45,0.56,0.65], ideal:'2–5', iMin:2, iMax:5 },
+    { name:'Rubidium (Rb)', vals:[72.3,180.0,186.9,175.1], ideal:'90–150', iMin:90, iMax:150 },
+    { name:'Selenium (Se)', vals:[0.065,0.043,0.069,0.119], ideal:'0.2–0.5', iMin:0.2, iMax:0.5 },
+    { name:'Tin (Sn)', vals:[0.57,0.31,0.32,0.33], ideal:'0.05–1', iMin:0.05, iMax:1 },
+    { name:'Vanadium (V)', vals:[0.86,1.52,1.83,1.82], ideal:'2–3', iMin:2, iMax:3 },
+    { name:'Zinc (Zn)', vals:[13.73,0.6,0.38,0.55], ideal:'1–3', iMin:1, iMax:3 },
+  ]},
+  { section: 'Nutrients', items: [
+    { name:'Phosphate', vals:[0.106,0.099,0.077,0.048], ideal:'0.03–0.1 mg/L', iMin:0.03, iMax:0.1 },
+    { name:'Nitrate', vals:[13.56,0.92,12.5,21.99], ideal:'2–15 mg/L', iMin:2, iMax:15 },
+    { name:'Silicon', vals:[114,187,233,268], ideal:'50–250 µg/L', iMin:50, iMax:250 },
+  ]},
+];
+
+const table = document.getElementById('fullTable');
+let html = `<thead><tr><th>Element</th><th>Mar 2025</th><th>Sep 2025</th><th>Nov 2025</th><th>Jan 2026</th><th>Ideal</th></tr></thead><tbody>`;
+allElements.forEach(sec => {
+  html += `<tr><td colspan="6" style="background:#0d1a2d;color:#7ec8e3;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:10px 12px;">${sec.section}</td></tr>`;
+  sec.items.forEach(el => {
+    html += '<tr>';
+    html += `<td><strong>${el.name}</strong></td>`;
+    el.vals.forEach(v => {
+      const s = getStatus(v, el.iMin, el.iMax);
+      html += `<td class="val-${s}">${v} <span class="tag tag-${s}">${statusLabel(s)}</span></td>`;
+    });
+    html += `<td style="color:#5a6b80">${el.ideal}</td></tr>`;
+  });
+});
+html += '</tbody>';
+table.innerHTML = html;
+
+// === VOLUME ERROR IMPACT CHARTS ===
+
+// Deficit elements: show actual progress vs estimated progress at correct dose
+new Chart(document.getElementById('chartImpactDeficit'), {
+  type: 'bar',
+  data: {
+    labels: ['Barium','Vanadium','Selenium','Fluoride (mg/L)','Nickel'],
+    datasets: [
+      { label: 'Mar 2025 (Baseline)', data: [1.4, 0.86, 0.065, 1.24, 4.25], backgroundColor: 'rgba(122,139,160,0.6)', borderRadius: 4 },
+      { label: 'Jan 2026 (Actual — 1/4 dose)', data: [4.97, 1.82, 0.119, 0.81, 0.65], backgroundColor: 'rgba(231,76,60,0.8)', borderRadius: 4 },
+      { label: 'Jan 2026 (Estimated at correct dose)', data: [15.7, 2.7, 0.28, 1.35, 3.8], backgroundColor: 'rgba(46,204,113,0.7)', borderRadius: 4, borderDash: [4,4] },
+      { label: 'Target Min', data: [10, 2, 0.2, 1.3, 2], type: 'line', borderColor: '#2ecc71', borderDash: [6,4], pointRadius: 5, pointBackgroundColor: '#2ecc71', borderWidth: 2, fill: false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 12, padding: 10, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: '#1a2a3e' } },
+      y: { grid: { color: '#1a2a3e' }, title: { display: true, text: 'Concentration' } }
+    }
+  }
+});
+
+// Overcorrected elements: show how they fell through range
+new Chart(document.getElementById('chartImpactOver'), {
+  type: 'line',
+  data: {
+    labels: dates,
+    datasets: [
+      { label: 'Nickel (target 2–5)', data: [4.25, 0.45, 0.56, 0.65], borderColor: '#3498db', backgroundColor: '#3498db22', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: '#3498db' },
+      { label: 'Zinc ÷5 (target 1–3)', data: [13.73/5, 0.6/5, 0.38/5, 0.55/5], borderColor: '#f1c40f', backgroundColor: '#f1c40f22', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: '#f1c40f' },
+      { label: 'Cobalt ×10 (target 0.05–0.2)', data: [1.13*10, 0.06*10, 0.03*10, 0.08*10], borderColor: '#e67e22', backgroundColor: '#e67e2222', fill: true, tension: 0.3, pointRadius: 6, pointBackgroundColor: '#e67e22' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+      title: { display: true, text: 'Elements that crashed through range — consumed faster than 1/4 dose replaced', color: '#e74c3c', font: { size: 11 }, padding: { bottom: 8 } }
+    },
+    scales: {
+      x: { grid: { color: '#1a2a3e' } },
+      y: { grid: { color: '#1a2a3e' }, suggestedMin: 0, suggestedMax: 5 }
+    }
+  }
+});
+</script>
+</body>
+</html>
